@@ -1,0 +1,16 @@
+{
+    "vhosts": [{"name": "/"}, {"name": "/platform"}],
+    "users": [
+        { "name": "${ADMIN_RABBITMQ_USER}", "password": "${ADMIN_RABBITMQ_PASSWORD}", "tags": "administrator" },
+        { "name": "${PLATFORM_RABBITMQ_USER}", "password": "${PLATFORM_RABBITMQ_PASSWORD}", "tags": "user" }
+    ],
+    "permissions": [
+        { "user": "${ADMIN_RABBITMQ_USER}", "vhost": "/", "configure": ".*", "write": ".*", "read": ".*" }
+    ],
+    "queues": [
+    ],
+    "exchanges": [
+    ],
+    "bindings": [
+    ]
+}

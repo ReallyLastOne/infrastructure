@@ -1,0 +1,47 @@
+services:
+  stock-collector-db:
+    image: timescale/timescaledb:latest-pg17
+    container_name: stock-collector-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: stock-collector
+      POSTGRES_USER: ${STOCK_COLLECTOR_DB_ADMIN_USER}
+      POSTGRES_PASSWORD: ${STOCK_COLLECTOR_DB_ADMIN_PASSWORD}
+    ports:
+      - "5433:5432"
+    volumes:
+      - stock-collector-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${STOCK_COLLECTOR_DB_ADMIN_USER} -d stock-collector"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - platform
+
+  stock-collector-db-flyway:
+    image: flyway/flyway:11-alpine
+    container_name: stock-collector-db-flyway
+    depends_on:
+      stock-collector-db:
+        condition: service_healthy
+    command: >
+      -url=jdbc:postgresql://stock-collector-db:5432/stock-collector
+      -user=${STOCK_COLLECTOR_DB_ADMIN_USER}
+      -password=${STOCK_COLLECTOR_DB_ADMIN_PASSWORD}
+      -locations=filesystem:/migrations
+      -sqlMigrationPrefix=
+      -placeholders.dbAppPassword=${STOCK_COLLECTOR_DB_APP_PASSWORD}
+      -connectRetries=10
+      migrate
+    volumes:
+      - ./migrations:/migrations
+    networks:
+      - platform
+
+volumes:
+  stock-collector-data:
+
+networks:
+  platform:
+    name: platform

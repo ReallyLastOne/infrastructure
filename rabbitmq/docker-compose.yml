@@ -1,0 +1,32 @@
+services:
+  rabbitmq:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: platform-rabbitmq
+    restart: unless-stopped
+    entrypoint: ["/bin/bash", "/usr/local/bin/cluster-entrypoint.sh"]
+    environment:
+      RABBITMQ_ERLANG_COOKIE: ${RABBITMQ_ERLANG_COOKIE}
+      ADMIN_RABBITMQ_USER: ${ADMIN_RABBITMQ_USER}
+      ADMIN_RABBITMQ_PASSWORD: ${ADMIN_RABBITMQ_PASSWORD}
+      PLATFORM_RABBITMQ_USER: ${PLATFORM_RABBITMQ_USER}
+      PLATFORM_RABBITMQ_PASSWORD: ${PLATFORM_RABBITMQ_PASSWORD}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+      - ./rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf
+      - ./definitions-template.json:/etc/rabbitmq/definitions-template.json
+      - ./rabbit_enabled_plugins:/etc/rabbitmq/enabled_plugins
+      - ./cluster-entrypoint.sh:/usr/local/bin/cluster-entrypoint.sh
+    networks:
+      - platform
+
+volumes:
+  rabbitmq-data:
+
+networks:
+  platform:
+    name: platform

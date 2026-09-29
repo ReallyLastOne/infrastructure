@@ -1,0 +1,5 @@
+include:
+  - common-postgresql-db/docker-compose.yml
+  - stock-collector-db/docker-compose.yml
+  - keycloak/docker-compose.yml
+  - rabbitmq/docker-compose.yml

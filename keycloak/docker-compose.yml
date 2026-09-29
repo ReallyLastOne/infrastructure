@@ -1,0 +1,41 @@
+services:
+  keycloak:
+    image: keycloak/keycloak:26.5
+    hostname: keycloak
+    restart: unless-stopped
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://common-postgresql-db:5432/platform
+      KC_DB_USERNAME: ${COMMON_DB_ADMIN_USER}
+      KC_DB_PASSWORD: ${COMMON_DB_ADMIN_PASSWORD}
+
+      KC_HTTP_ENABLED: true
+      KC_HTTP_PORT: 8180
+      KC_HOSTNAME: localhost
+      KC_HOSTNAME_PORT: 8180
+      KC_HOSTNAME_STRICT: false
+      KC_HOSTNAME_STRICT_BACKCHANNEL: true
+      KC_HOSTNAME_STRICT_HTTPS: false
+      KC_LOG_LEVEL: info
+      KC_METRICS_ENABLED: true
+      KC_HEALTH_ENABLED: true
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+    command: start -v --import-realm
+    volumes:
+      - ./import:/opt/keycloak/data/import
+    depends_on:
+      - common-postgresql-db
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<> /dev/tcp/127.0.0.1/8180; echo -e 'GET /health/ready HTTP/1.1\\r\\nhost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3; if [ $? -eq 0 ]; then echo 'Healthcheck Successful'; exit 0; else echo 'Healthcheck Failed'; exit 1; fi;"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    ports:
+      - "8180:8180"
+    networks:
+      - platform
+
+networks:
+  platform:
+    name: platform
