@@ -22,3 +22,8 @@ docker compose --env-file .env down common-postgresql-db common-postgresql-db-fl
 docker compose --env-file .env up keycloak
 docker compose --env-file .env down keycloak -v
 ``
+
+``
+docker compose --env-file .env up rabbitmq
+docker compose --env-file .env down rabbitmq -v
+``

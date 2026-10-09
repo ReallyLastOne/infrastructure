@@ -1,16 +1,102 @@
 {
-    "vhosts": [{"name": "/"}, {"name": "/platform"}],
+    "vhosts": [
+        {
+            "name": "/"
+        },
+        {
+            "name": "/platform"
+        }
+    ],
     "users": [
-        { "name": "${ADMIN_RABBITMQ_USER}", "password": "${ADMIN_RABBITMQ_PASSWORD}", "tags": "administrator" },
-        { "name": "${PLATFORM_RABBITMQ_USER}", "password": "${PLATFORM_RABBITMQ_PASSWORD}", "tags": "user" }
+        {
+            "name": "${ADMIN_RABBITMQ_USER}",
+            "password": "${ADMIN_RABBITMQ_PASSWORD}",
+            "tags": "administrator"
+        },
+        {
+            "name": "${PLATFORM_RABBITMQ_USER}",
+            "password": "${PLATFORM_RABBITMQ_PASSWORD}",
+            "tags": "management"
+        },
+        {
+            "name": "${AUTH_RABBITMQ_USER}",
+            "password": "${AUTH_RABBITMQ_PASSWORD}",
+            "tags": ""
+        },
+        {
+            "name": "${STOCK_MARKET_RABBITMQ_USER}",
+            "password": "${STOCK_MARKET_RABBITMQ_PASSWORD}",
+            "tags": ""
+        }
     ],
     "permissions": [
-        { "user": "${ADMIN_RABBITMQ_USER}", "vhost": "/", "configure": ".*", "write": ".*", "read": ".*" }
+        {
+            "user": "${ADMIN_RABBITMQ_USER}",
+            "vhost": "/",
+            "configure": ".*",
+            "write": ".*",
+            "read": ".*"
+        },
+        {
+            "user": "${ADMIN_RABBITMQ_USER}",
+            "vhost": "/platform",
+            "configure": ".*",
+            "write": ".*",
+            "read": ".*"
+        },
+        {
+            "user": "${PLATFORM_RABBITMQ_USER}",
+            "vhost": "/platform",
+            "configure": ".*",
+            "write": ".*",
+            "read": ".*"
+        },
+        {
+            "user": "${AUTH_RABBITMQ_USER}",
+            "vhost": "/platform",
+            "configure": "^auth\\..*",
+            "write": "^auth\\..*|data-modification",
+            "read": "^auth\\..*"
+        },
+        {
+            "user": "${STOCK_MARKET_RABBITMQ_USER}",
+            "vhost": "/platform",
+            "configure": "^stock-market\\..*",
+            "write": "^stock-market\\..*|data-modification",
+            "read": "^stock-market\\..*|data-modification"
+        }
     ],
     "queues": [
+        {
+            "name": "stock-market.users",
+            "vhost": "/platform",
+            "durable": true,
+            "auto_delete": false,
+            "arguments": {
+                "x-queue-type": "quorum",
+                "x-single-active-consumer": true
+            }
+        }
     ],
     "exchanges": [
+        {
+            "name": "data-modification",
+            "vhost": "/platform",
+            "type": "topic",
+            "durable": true,
+            "auto_delete": false,
+            "internal": false,
+            "arguments": {}
+        }
     ],
     "bindings": [
+        {
+            "source": "data-modification",
+            "vhost": "/platform",
+            "destination": "stock-market.users",
+            "destination_type": "queue",
+            "routing_key": "auth.users.*",
+            "arguments": {}
+        }
     ]
 }
